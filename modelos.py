@@ -6,7 +6,9 @@ from sklearn.tree import DecisionTreeRegressor
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.neural_network import MLPRegressor
 from sklearn.svm import SVR
+from sklearn.preprocessing import StandardScaler
 from scipy.optimize import curve_fit
+
 
 # MODELO EXPONENCIAL
 def modelo_exponencial(t, A, B, k):
