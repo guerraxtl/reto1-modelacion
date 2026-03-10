@@ -106,16 +106,31 @@ if archivo:
 
     if st.button("Entrenar modelo"):
 
+        ecuacion = ""
+
         if modelo == "Lineal":
 
             m = modelo_lineal(x,y)
             y_pred = m.predict(x)
+
+            a = m.intercept_
+            b = m.coef_[0]
+
+            ecuacion = f"T(t) = {a:.4f} + ({b:.4f})t"
 
         elif modelo == "Polinomico":
 
             m, poly = modelo_polinomico(x,y,grado)
             X_poly = poly.transform(x)
             y_pred = m.predict(X_poly)
+
+            coef = m.coef_
+            intercepto = m.intercept_
+
+            ecuacion = f"T(t) = {intercepto:.4f}"
+
+            for i in range(1,len(coef)):
+                ecuacion += f" + ({coef[i]:.4f})t^{i}"
 
         elif modelo == "KNN":
 
@@ -170,12 +185,16 @@ if archivo:
             params = entrenar_exponencial(x.flatten(),y)
             A,B,k = params
             y_pred = modelo_exponencial(x.flatten(),A,B,k)
+            ecuacion = f"T(t) = {A:.4f} + {B:.4f} * exp(-{k:.4f}t)"
 
         # ===============================
         # METRICAS
         # ===============================
 
         mse,rmse,r2 = calcular_metricas(y,y_pred)
+
+        st.subheader("Ecuación del modelo")
+        st.latex(ecuacion)
 
         st.subheader("Métricas del modelo")
 
@@ -193,13 +212,14 @@ if archivo:
 
         fig,ax = plt.subplots()
 
-        ax.scatter(x,y,label="Datos reales")
+        ax.scatter(x,y,color="#F8D1FF",label="Datos reales")
 
         orden = np.argsort(x.flatten())
 
         ax.plot(
             x.flatten()[orden],
-            y_pred[orden],
+            y_pred[orden], 
+            color="#6600FF",
             label="Modelo",
             linewidth=2
         )
@@ -280,6 +300,26 @@ if archivo:
         y_pred = modelo_exponencial(x.flatten(),A,B,k)
         mse,rmse,r2 = calcular_metricas(y,y_pred)
         resultados.append(["Exponencial",mse,rmse,r2])
+
+        #   RED NEURONAL
+        from sklearn.neural_network import MLPRegressor
+        from sklearn.preprocessing import StandardScaler
+
+        scaler = StandardScaler()
+        x_scaled = scaler.fit_transform(x)
+
+        m = MLPRegressor(
+            hidden_layer_sizes=(10,),
+            max_iter=2000,
+            random_state=42
+        )
+
+        m.fit(x_scaled,y)
+        y_pred = m.predict(x_scaled)
+
+        mse,rmse,r2 = calcular_metricas(y,y_pred)
+
+        resultados.append(["Red Neuronal",mse,rmse,r2])
 
         df_resultados = pd.DataFrame(
             resultados,

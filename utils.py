@@ -93,3 +93,20 @@ def generar_pdf_comparacion(df_resultados):
     pdf.build(elementos)
 
     return archivo
+def ecuacion_lineal(modelo):
+
+    intercepto = modelo.intercept_
+    coef = modelo.coef_[0]
+
+    ecuacion = f"T(t) = {intercepto:.4f} + ({coef:.4f})t"
+
+    return ecuacion
+
+def ecuacion_lineal(modelo):
+
+    intercepto = modelo.intercept_
+    coef = modelo.coef_[0]
+
+    ecuacion = f"T(t) = {intercepto:.4f} + ({coef:.4f})t"
+
+    return ecuacion
